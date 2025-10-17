@@ -30,7 +30,17 @@ var authenticaltionCtrl = {
 
         Route.whatResources($toastySession.user._id, function(err, assets) {
 
-            var user = $toastySession.user.toObject();
+            var sourceUser = $toastySession.user;
+            var user = sourceUser && sourceUser.toObject ? sourceUser.toObject() : sourceUser;
+            if (!user) {
+                return res.send(401, 'Unauthorized');
+            }
+
+            // Remove sensitive/internal fields from the response
+            delete user.hash;
+            delete user.salt;
+            delete user.acl;
+
             user.assets = assets;
             return res.jsonp(200, user);
 

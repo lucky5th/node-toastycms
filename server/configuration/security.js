@@ -49,9 +49,11 @@ var parseConfig = function(config, done) {
 						sessionSecretParsed(null, sessionSecret);
 					} else {
 						var error = new Error('Session Secret must be set in configuration/config.js::security.sessionSecret');
+						sessionSecretParsed(error);
 					}
 				} else {
 					var error = new Error('Session Secret must be set in configuration/config.js::security.sessionSecret');
+					sessionSecretParsed(error);
 				}
 			},
 			sessionStore: function (sessionStoreParsed) {
@@ -64,12 +66,12 @@ var parseConfig = function(config, done) {
 					sessionStoreParsed();
 				}
 			}
-		}, function(err, securityOptions) {
-			if (err) {
-				done(err)
-			}
-			done(null, securityOptions);
-		})
+			}, function(err, securityOptions) {
+				if (err) {
+					return done(err);
+				}
+				done(null, securityOptions);
+			})
 
 	} else {
 		done(new Error('System security options not set. Set them in configuration/config.js::security'));

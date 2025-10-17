@@ -22,20 +22,26 @@ function main(next, options) {
 
 	}
 
-	function parseSecurity(onSecurityParsed, options) {
+    function parseSecurity(onSecurityParsed, options) {
 
-		$security.parse($config, function(err, securityOptions) {
-			onSecurityParsed(null, securityOptions);
-		}, options);
+        $security.parse($config, function(err, securityOptions) {
+            if (err) {
+                return onSecurityParsed(err);
+            }
+            onSecurityParsed(null, securityOptions);
+        }, options);
 
-	} 
+    } 
 
-	$async.series({
+    $async.series({
 		security: parseSecurity,
 		db: connectToDb,
 	}, function(err, config) {
-		module.exports.config = config;
-		next(config);
+        if (err) {
+            return next(err);
+        }
+        module.exports.config = config;
+        next(config);
 	});
 
 }
