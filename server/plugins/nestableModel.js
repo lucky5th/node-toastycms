@@ -185,9 +185,9 @@ var NestableModelPlugin = function(schema, modelName, options) {
         var doc = this;
 
         if (_.isEmpty(doc.alias)) {
-            doc.alias = doc.name.toLowerCase().replace(/\W/, '_');
+            doc.alias = (doc.name || '').toLowerCase().replace(/\W/g, '_');
         } else {
-            doc.alias = doc.alias.toLowerCase().replace(/\W/, '_');
+            doc.alias = String(doc.alias || '').toLowerCase().replace(/\W/g, '_');
         }
 
 
@@ -203,7 +203,8 @@ var NestableModelPlugin = function(schema, modelName, options) {
                 callback(err);
             } else {
                 var path = stack.reverse().map(function(item) {
-                    return item.alias.replace(/\W/, '_');
+                    var a = (item && item.alias) ? String(item.alias) : '';
+                    return a.replace(/\W/g, '_');
                 }).join('/');
                 path = '/' + path;
                 callback(null, path);
